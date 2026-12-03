@@ -25,3 +25,8 @@ Catatan: aplikasi ini saat ini menggunakan penyimpanan lokal browser (`localStor
 - Objek interaktif dan keranjang mendapatkan efek kedalaman, bayangan, gradasi, dan respons gerakan bergaya mainan 3D menggunakan CSS.
 
 Catatan: jalankan `npm install` lalu `npm run build` untuk memverifikasi build sebelum deployment.
+
+## Pembaruan bank variasi soal
+Versi ini menambahkan variasi skenario per percobaan untuk beberapa misi utama: pola, menghitung jumlah, mencocokkan angka, membandingkan jumlah, mencari benda berbeda, mengingat urutan, mengenali huruf, bunyi awal, fungsi benda, pemahaman cerita, tenggelam/mengapung, dan panjang jembatan. Tingkat A/B/C tetap mengatur rentang jumlah atau kompleksitas. Pilihan jawaban diacak terpisah dari kunci jawaban.
+
+Untuk menerbitkan versi ini, unggah isi folder proyek ke repositori GitHub (pastikan `package.json` ada di root repositori), lalu tunggu deployment Vercel berstatus Ready.

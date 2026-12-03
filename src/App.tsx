@@ -834,10 +834,127 @@ const shuffleArray = (items = []) => {
   return result;
 };
 
+// Bank soal tambahan. Setiap percobaan memilih skenario baru sesuai tingkat kesulitan.
+const pickRandom = (items) => items[Math.floor(Math.random() * items.length)];
+const varyChallenge = (mission, level, base) => {
+  const c = { ...base };
+  if (mission.type === 'PATTERN_PATH') {
+    const bank = {
+      A: [
+        {prompt:'Lanjutkan pola: Apel, Pisang, Apel, Pisang, ...?',sequence:['🍎','🍌','🍎','🍌'],answer:'🍎',options:[{id:'🍎',label:'Apel'},{id:'🍌',label:'Pisang'},{id:'🍇',label:'Anggur'}],hint1:'Dua gambar muncul bergantian.'},
+        {prompt:'Lanjutkan pola: Mobil, Bus, Mobil, Bus, ...?',sequence:['🚗','🚌','🚗','🚌'],answer:'🚗',options:[{id:'🚗',label:'Mobil'},{id:'🚌',label:'Bus'},{id:'🚲',label:'Sepeda'}],hint1:'Perhatikan kendaraan yang bergantian.'},
+        {prompt:'Lanjutkan pola: Kucing, Ikan, Kucing, Ikan, ...?',sequence:['🐱','🐟','🐱','🐟'],answer:'🐱',options:[{id:'🐱',label:'Kucing'},{id:'🐟',label:'Ikan'},{id:'🐶',label:'Anjing'}],hint1:'Dua gambar ini muncul secara bergantian.'}
+      ],
+      B: [
+        {prompt:'Lanjutkan pola: Bintang, Bintang, Bulan, Bintang, Bintang, ...?',sequence:['⭐','⭐','🌙','⭐','⭐'],answer:'🌙',options:[{id:'⭐',label:'Bintang'},{id:'🌙',label:'Bulan'},{id:'☀️',label:'Matahari'}],hint1:'Dua bintang diikuti satu bulan.'},
+        {prompt:'Lanjutkan pola: Merah, Merah, Biru, Merah, Merah, ...?',sequence:['🔴','🔴','🔵','🔴','🔴'],answer:'🔵',options:[{id:'🔴',label:'Merah'},{id:'🔵',label:'Biru'},{id:'🟡',label:'Kuning'}],hint1:'Dua merah diikuti satu biru.'},
+        {prompt:'Lanjutkan pola: Daun, Daun, Bunga, Daun, Daun, ...?',sequence:['🍃','🍃','🌸','🍃','🍃'],answer:'🌸',options:[{id:'🍃',label:'Daun'},{id:'🌸',label:'Bunga'},{id:'🍄',label:'Jamur'}],hint1:'Cari gambar setelah dua daun.'}
+      ],
+      C: [
+        {prompt:'Lanjutkan pola: Bunga, Daun, Jamur, Bunga, Daun, ...?',sequence:['🌸','🍃','🍄','🌸','🍃'],answer:'🍄',options:[{id:'🌸',label:'Bunga'},{id:'🍃',label:'Daun'},{id:'🍄',label:'Jamur'}],hint1:'Urutan tiga benda berulang.'},
+        {prompt:'Lanjutkan pola: Lingkaran, Segitiga, Persegi, Lingkaran, Segitiga, ...?',sequence:['🔵','🔺','🟩','🔵','🔺'],answer:'🟩',options:[{id:'🔵',label:'Lingkaran'},{id:'🔺',label:'Segitiga'},{id:'🟩',label:'Persegi'}],hint1:'Ingat urutan tiga bentuk.'},
+        {prompt:'Lanjutkan pola: Apel, Pisang, Anggur, Apel, Pisang, ...?',sequence:['🍎','🍌','🍇','🍎','🍌'],answer:'🍇',options:[{id:'🍎',label:'Apel'},{id:'🍌',label:'Pisang'},{id:'🍇',label:'Anggur'}],hint1:'Buah ketiga akan muncul lagi.'}
+      ]
+    };
+    Object.assign(c, pickRandom(bank[level]));
+  }
+  if (mission.type === 'COUNT_ORDER') {
+    const range = level === 'A' ? [2,5] : level === 'B' ? [5,9] : [8,12];
+    const targetCount = range[0] + Math.floor(Math.random() * (range[1]-range[0]+1));
+    const fruit = pickRandom([{emoji:'🍊',name:'jeruk'},{emoji:'🍎',name:'apel'},{emoji:'🍐',name:'pir'},{emoji:'🍓',name:'stroberi'},{emoji:'🍌',name:'pisang'}]);
+    Object.assign(c,{targetCount,emoji:fruit.emoji,itemName:fruit.name,prompt:`Masukkan tepat ${targetCount} ${fruit.name} ke dalam keranjang!`,hint1:`Hitung satu per satu sampai ${targetCount}.`});
+  }
+  if (mission.type === 'MATCH_NUMBER') {
+    const range = level === 'A' ? [1,5] : level === 'B' ? [4,9] : [7,12];
+    const targetNum = range[0] + Math.floor(Math.random() * (range[1]-range[0]+1));
+    const pool = new Set([targetNum]);
+    while (pool.size < (level === 'A' ? 4 : level === 'B' ? 5 : 6)) pool.add(Math.max(1,Math.min(12,targetNum + (Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*4)))));
+    Object.assign(c,{targetNum,options:shuffleArray([...pool])});
+  }
+  if (mission.type === 'COMPARE_MORE') {
+    const max = level === 'A' ? 5 : level === 'B' ? 9 : 12;
+    const min = level === 'A' ? 1 : level === 'B' ? 3 : 5;
+    const leftCount = min + Math.floor(Math.random() * Math.max(1,max-min-1));
+    const rightCount = Math.min(max,leftCount + 1 + Math.floor(Math.random()*(level==='A'?2:level==='B'?3:4)));
+    Object.assign(c,{left:{count:leftCount,emoji:pickRandom(['🧁','🍪','🍓','⭐'])},right:{count:rightCount,emoji:pickRandom(['🧁','🍪','🍓','⭐'])},answer:'right'});
+  }
+  if (mission.type === 'ODD_ONE_OUT') {
+    const bank = {
+      A:[{prompt:'Manakah yang BUKAN buah?',answer:'🚗',options:[{id:'🍎',label:'Apel'},{id:'🍌',label:'Pisang'},{id:'🚗',label:'Mobil'},{id:'🍊',label:'Jeruk'}],hint1:'Tiga gambar adalah buah, satu kendaraan.'},{prompt:'Manakah yang bukan hewan?',answer:'🪑',options:[{id:'🐱',label:'Kucing'},{id:'🐟',label:'Ikan'},{id:'🪑',label:'Kursi'},{id:'🐰',label:'Kelinci'}],hint1:'Cari benda yang bukan makhluk hidup.'}],
+      B:[{prompt:'Hewan mana yang tidak hidup di air?',answer:'🐕',options:[{id:'🐟',label:'Ikan'},{id:'🐙',label:'Gurita'},{id:'🐕',label:'Anjing'},{id:'🦀',label:'Kepiting'}],hint1:'Cari hewan yang hidup di darat.'},{prompt:'Mana yang bukan alat transportasi?',answer:'🥕',options:[{id:'🚲',label:'Sepeda'},{id:'🚌',label:'Bus'},{id:'🥕',label:'Wortel'},{id:'🚂',label:'Kereta'}],hint1:'Tiga benda bisa membawa orang atau barang.'}],
+      C:[{prompt:'Benda mana yang memiliki sudut dan sisi datar, bukan bulat?',answer:'📘',options:[{id:'⚽',label:'Bola'},{id:'🍩',label:'Donat'},{id:'🪙',label:'Koin'},{id:'📘',label:'Buku'},{id:'🫧',label:'Gelembung'}],hint1:'Bayangkan benda yang punya pojok.'},{prompt:'Mana yang bukan alat ukur?',answer:'🧸',options:[{id:'📏',label:'Penggaris'},{id:'⚖️',label:'Timbangan'},{id:'🌡️',label:'Termometer'},{id:'🧸',label:'Boneka'}],hint1:'Pilih benda yang tidak dipakai untuk mengukur.'}]
+    };
+    Object.assign(c,pickRandom(bank[level]));
+  }
+  if (mission.type === 'MEMORY_SEQ') {
+    const bank={A:[['🦋','🐞','🐝'],['🐱','🐶','🐰'],['🍎','🍌','🍇']],B:[['🦋','🐞','🐝','🐢'],['🚗','🚌','🚲','🚂'],['🌞','☁️','🌈','⭐']],C:[['🦋','🐞','🐝','🐢','🐌'],['🍎','🍌','🍇','🍓','🍐'],['🚗','🚌','🚲','🚂','✈️']]};
+    const targetSeq=pickRandom(bank[level]); const all=[...new Set(Object.values(bank).flat(2))]; const extras=all.filter(x=>!targetSeq.includes(x));
+    Object.assign(c,{targetSeq,choices:shuffleArray([...targetSeq,pickRandom(extras)])});
+  }
+  if (mission.type === 'FIND_LETTER') {
+    const letters={A:['A','O','I'],B:['S','C','B','P'],C:['M','N','W','H','K']}; const options=letters[level]; const target=pickRandom(options);
+    Object.assign(c,{target,options:shuffleArray([...options]),prompt:`Sentuh balon yang bertuliskan huruf "${target}"!`,hint1:`Perhatikan bentuk huruf "${target}" dengan teliti.`});
+  }
+  if (mission.type === 'INITIAL_SOUND') {
+    const bank = {
+      A: [
+        {letter:'B',answer:'⚽',word:'Bola',distractors:[['🍎','Apel'],['🐟','Ikan']]},
+        {letter:'A',answer:'🍎',word:'Apel',distractors:[['🚗','Mobil'],['🐟','Ikan']]},
+        {letter:'S',answer:'🧦',word:'Sandal',distractors:[['🍌','Pisang'],['🐱','Kucing']]}
+      ],
+      B: [
+        {letter:'K',answer:'🐱',word:'Kucing',distractors:[['🦆','Bebek'],['🍌','Pisang'],['🌻','Bunga']]},
+        {letter:'L',answer:'🐝',word:'Lebah',distractors:[['🚲','Sepeda'],['🍎','Apel'],['🐢','Kura-kura']]},
+        {letter:'M',answer:'🍉',word:'Melon',distractors:[['🐰','Kelinci'],['🚂','Kereta'],['🌻','Bunga']]}
+      ],
+      C: [
+        {letter:'M',answer:'☀️',word:'Matahari',distractors:[['🐢','Kura-kura'],['🚲','Sepeda'],['🍉','Semangka']]},
+        {letter:'N',answer:'🍍',word:'Nanas',distractors:[['🦁','Singa'],['🚗','Mobil'],['🐟','Ikan']]},
+        {letter:'R',answer:'🚀',word:'Roket',distractors:[['🍌','Pisang'],['🐱','Kucing'],['🚲','Sepeda']]}
+      ]
+    };
+    const item = pickRandom(bank[level]);
+    Object.assign(c,{letter:item.letter,answer:item.answer,prompt:`Pilih gambar yang berawalan bunyi huruf "${item.letter}"!`,hint1:`Ucapkan bunyi awal kata ${item.word}.`,options:[{id:item.answer,label:item.word},...item.distractors.map(([id,label])=>({id,label}))]});
+  }
+  if (mission.type === 'STORY_ORDER') {
+    const bank = {
+      A: [[{step:1,emoji:'🌱',text:'Menanam biji'},{step:2,emoji:'🚿',text:'Menyiram air'},{step:3,emoji:'🌻',text:'Bunga mekar'}],[{step:1,emoji:'🥚',text:'Telur utuh'},{step:2,emoji:'🐣',text:'Telur menetas'},{step:3,emoji:'🐥',text:'Anak ayam keluar'}]],
+      B: [[{step:1,emoji:'🧼',text:'Basahi tangan'},{step:2,emoji:'🫧',text:'Gosok dengan sabun'},{step:3,emoji:'🚿',text:'Bilas tangan'},{step:4,emoji:'🧻',text:'Keringkan tangan'}],[{step:1,emoji:'🌰',text:'Menanam biji'},{step:2,emoji:'🌱',text:'Tunas tumbuh'},{step:3,emoji:'🪴',text:'Tanaman membesar'},{step:4,emoji:'🌼',text:'Bunga mekar'}]],
+      C: [[{step:1,emoji:'🥚',text:'Telur di sarang'},{step:2,emoji:'🐣',text:'Telur menetas'},{step:3,emoji:'🐥',text:'Anak ayam makan'},{step:4,emoji:'🐓',text:'Ayam tumbuh besar'}],[{step:1,emoji:'🛒',text:'Memilih bahan makanan'},{step:2,emoji:'🥣',text:'Mencampur bahan'},{step:3,emoji:'🔥',text:'Memasak makanan'},{step:4,emoji:'🍽️',text:'Menyajikan makanan'}]]
+    };
+    Object.assign(c,{steps:pickRandom(bank[level]),prompt:'Susun urutan cerita dari awal sampai akhir!',hint1:'Pikirkan kejadian pertama, lalu apa yang terjadi sesudahnya.'});
+  }
+  if (mission.type === 'EMOTION_FACE') {
+    const bank = {
+      A: [{prompt:'Lala mendapat hadiah dari temannya. Bagaimana perasaannya?',hint1:'Hadiah yang menyenangkan bisa membuat kita senang.',answer:'senang',options:[{id:'senang',emoji:'😄',label:'Senang'},{id:'sedih',emoji:'😢',label:'Sedih'},{id:'marah',emoji:'😠',label:'Marah'}]},{prompt:'Bimo kehilangan balon kesayangannya. Bagaimana perasaannya?',hint1:'Kehilangan benda kesayangan bisa membuat sedih.',answer:'sedih',options:[{id:'senang',emoji:'😄',label:'Senang'},{id:'sedih',emoji:'😢',label:'Sedih'},{id:'marah',emoji:'😠',label:'Marah'}]}],
+      B: [{prompt:'Menara balok Tiko roboh setelah disusun lama. Apa yang mungkin ia rasakan?',hint1:'Usaha yang gagal bisa membuat kecewa.',answer:'sedih',options:[{id:'sedih',emoji:'😞',label:'Kecewa'},{id:'senang',emoji:'😎',label:'Senang'},{id:'tenang',emoji:'😌',label:'Tenang'}]},{prompt:'Kiki mendengar suara keras tiba-tiba. Apa yang mungkin ia rasakan?',hint1:'Suara mendadak bisa membuat kaget.',answer:'kaget',options:[{id:'kaget',emoji:'😲',label:'Kaget'},{id:'senang',emoji:'😄',label:'Senang'},{id:'ngantuk',emoji:'😴',label:'Mengantuk'}]}],
+      C: [{prompt:'Teman baru mengajak Lala bermain. Lala belum mengenalnya. Apa yang mungkin ia rasakan?',hint1:'Hal baru bisa membuat kita gugup.',answer:'gugup',options:[{id:'gugup',emoji:'😬',label:'Gugup'},{id:'bosan',emoji:'🥱',label:'Bosan'},{id:'marah',emoji:'😠',label:'Marah'},{id:'bangga',emoji:'😎',label:'Bangga'}]},{prompt:'Tiko berusaha berkali-kali dan akhirnya berhasil membuat menara. Apa yang mungkin ia rasakan?',hint1:'Ia berhasil setelah berusaha.',answer:'bangga',options:[{id:'bangga',emoji:'😎',label:'Bangga'},{id:'takut',emoji:'😨',label:'Takut'},{id:'sedih',emoji:'😢',label:'Sedih'},{id:'marah',emoji:'😠',label:'Marah'}]}]
+    };
+    Object.assign(c,pickRandom(bank[level]));
+  }
+  if (mission.type === 'OBJECT_FUNC') {
+    const bank={A:[{prompt:'Benda apa yang dipakai agar tidak kehujanan?',hint1:'Dibuka di atas kepala saat hujan.',answer:'☂️',options:[{id:'☂️',label:'Payung'},{id:'🥄',label:'Sendok'},{id:'👟',label:'Sepatu'}]},{prompt:'Benda apa yang dipakai untuk menyisir rambut?',hint1:'Membantu merapikan rambut.',answer:'🪮',options:[{id:'🪮',label:'Sisir'},{id:'🍽️',label:'Piring'},{id:'🧸',label:'Boneka'}]}],B:[{prompt:'Benda apa yang digunakan untuk menyikat gigi?',hint1:'Dipakai bersama pasta gigi.',answer:'🪥',options:[{id:'🪥',label:'Sikat gigi'},{id:'🖍️',label:'Krayon'},{id:'🔑',label:'Kunci'},{id:'🧢',label:'Topi'}]},{prompt:'Benda apa yang digunakan untuk memotong kertas?',hint1:'Gunakan dengan hati-hati.',answer:'✂️',options:[{id:'✂️',label:'Gunting'},{id:'🥣',label:'Mangkuk'},{id:'🧤',label:'Sarung tangan'},{id:'🧸',label:'Boneka'}]}],C:[{prompt:'Benda apa yang membuat benda kecil tampak lebih besar?',hint1:'Penemu memakainya untuk mengamati benda kecil.',answer:'🔍',options:[{id:'🔍',label:'Kaca pembesar'},{id:'✂️',label:'Gunting'},{id:'🪣',label:'Ember'},{id:'🧸',label:'Boneka'}]},{prompt:'Alat apa yang digunakan untuk mengetahui suhu?',hint1:'Alat ini menunjukkan panas atau dingin.',answer:'🌡️',options:[{id:'🌡️',label:'Termometer'},{id:'📏',label:'Penggaris'},{id:'🥄',label:'Sendok'},{id:'🔦',label:'Senter'}]}]};
+    Object.assign(c,pickRandom(bank[level]));
+  }
+  if (mission.type === 'STORY_COMP') {
+    Object.assign(c,pickRandom([{prompt:'Cerita: "Kiki membawa bola merah ke taman." Apa warna bola Kiki?',answer:'merah',options:[{id:'merah',emoji:'🔴',label:'Bola merah'},{id:'biru',emoji:'🔵',label:'Bola biru'},{id:'hijau',emoji:'🟢',label:'Bola hijau'}],hint1:'Ingat warna bola yang dibawa Kiki.'},{prompt:'Cerita: "Lala makan pisang kuning saat piknik." Buah apa yang dimakan Lala?',answer:'pisang',options:[{id:'pisang',emoji:'🍌',label:'Pisang'},{id:'apel',emoji:'🍎',label:'Apel'},{id:'jeruk',emoji:'🍊',label:'Jeruk'}],hint1:'Ingat nama buah yang dimakan Lala.'},{prompt:'Cerita: "Tiko menyiram bunga dengan gembor." Alat apa yang digunakan?',answer:'gembor',options:[{id:'gembor',emoji:'🚿',label:'Gembor air'},{id:'sendok',emoji:'🥄',label:'Sendok'},{id:'ember',emoji:'🪣',label:'Ember'}],hint1:'Cari alat yang disebutkan dalam cerita.'}]));
+  }
+  if (mission.type === 'SINK_FLOAT') {
+    const bank={A:[{emoji:'🦆',name:'bebek karet',expected:'float'},{emoji:'🍃',name:'daun kering',expected:'float'},{emoji:'🪵',name:'potongan kayu',expected:'float'}],B:[{emoji:'🪨',name:'batu kali',expected:'sink'},{emoji:'🔩',name:'baut besi',expected:'sink'},{emoji:'🥄',name:'sendok logam',expected:'sink'}],C:[{emoji:'🧽',name:'spons kering',expected:'float'},{emoji:'🪙',name:'koin',expected:'sink'},{emoji:'🥤',name:'gelas plastik kosong',expected:'float'}]}; const obj=pickRandom(bank[level]);
+    Object.assign(c,{obj,prompt:`Menurutmu, jika ${obj.name} dimasukkan ke air, apakah akan MENGAPUNG di atas atau TENGGELAM ke bawah?`,hint1:'Pikirkan bahan dan bentuk benda tersebut.'});
+  }
+  if (mission.type === 'BUILD_BRIDGE') {
+    const range=level==='A'?[2,3]:level==='B'?[3,5]:[4,6]; const targetLen=range[0]+Math.floor(Math.random()*(range[1]-range[0]+1)); const options=new Set([targetLen]); while(options.size<5) options.add(2+Math.floor(Math.random()*5));
+    Object.assign(c,{targetLen,options:shuffleArray([...options]),prompt:`Sungai ini lebarnya ${targetLen} kotak. Pilih balok kayu dengan panjang ${targetLen} kotak agar temanmu bisa menyeberang!`,hint1:`Hitung kotak pada balok kayu dengan teliti.`});
+  }
+  return c;
+};
+
 // Setiap kali misi baru dibuka, pilihan jawaban dan benda tampil dalam urutan berbeda.
 // Level A/B/C tetap menentukan kompleksitas tugas; pengacakan tidak mengubah kunci jawaban.
 const generateMissionChallenge = (mission, level = 'A') => {
-  const challenge = buildMissionChallenge(mission, level);
+  const base = buildMissionChallenge(mission, level);
+  const challenge = varyChallenge(mission, level, base);
   const randomized = { ...challenge };
   if (Array.isArray(randomized.options)) randomized.options = shuffleArray(randomized.options);
   if (Array.isArray(randomized.items)) randomized.items = shuffleArray(randomized.items);
@@ -858,9 +975,11 @@ const MissionPlayfield = ({
   onSuccess,
   onMistake,
   speak,
-  playTone
+  playTone,
+  challenge: suppliedChallenge,
+  attemptId
 }) => {
-  const challenge = useMemo(() => generateMissionChallenge(mission, level), [mission, level]);
+  const challenge = suppliedChallenge || generateMissionChallenge(mission, level);
 
   // State internal untuk berbagai tipe mekanik
   const [selectedItem, setSelectedItem] = useState(null);
@@ -900,7 +1019,7 @@ const MissionPlayfield = ({
       }, 3200);
       return () => clearTimeout(timer);
     }
-  }, [mission.id, level]);
+  }, [mission.id, level, attemptId]);
 
   // Bantu tahap 3: contoh sebagian otomatis
   useEffect(() => {
@@ -1858,6 +1977,12 @@ export default function App() {
   const [screen, setScreen] = useState('WELCOME');
   const [selectedWorldId, setSelectedWorldId] = useState(1);
   const [activeMission, setActiveMission] = useState(null);
+  // Berubah setiap kali misi dimulai ulang agar soal dan posisi pilihan diacak lagi.
+  const [missionAttempt, setMissionAttempt] = useState(0);
+  const missionChallenge = useMemo(() => {
+    if (!activeMission) return null;
+    return generateMissionChallenge(activeMission, appData.indicatorLevels[activeMission.indicator] || 'A');
+  }, [activeMission, missionAttempt, appData.indicatorLevels]);
 
   // State Misi Aktif
   const [hintStage, setHintStage] = useState(0); // 0, 1, 2, 3
@@ -1895,6 +2020,7 @@ export default function App() {
 
   // Fungsi Mulai Misi
   const startMission = (mission) => {
+    setMissionAttempt((attempt) => attempt + 1);
     setActiveMission(mission);
     setHintStage(0);
     setFeedbackBanner(null);
@@ -2408,7 +2534,7 @@ export default function App() {
   if (screen === 'MISSION' && activeMission) {
     const world = WORLDS.find((w) => w.id === activeMission.worldId);
     const currentLevel = appData.indicatorLevels[activeMission.indicator] || 'A';
-    const challenge = generateMissionChallenge(activeMission, currentLevel);
+    const challenge = missionChallenge;
 
     return (
       <div className={`min-h-screen bg-gradient-to-br ${world.themeBg} p-4 sm:p-6 flex flex-col justify-between`}>
@@ -2480,8 +2606,11 @@ export default function App() {
           {/* Area Permainan Interaktif */}
           <div className="bg-white/70 backdrop-blur rounded-3xl p-4 sm:p-8 shadow-inner border border-white">
             <MissionPlayfield
+              key={`${activeMission.id}-${missionAttempt}-${currentLevel}`}
               mission={activeMission}
               level={currentLevel}
+              challenge={challenge}
+              attemptId={missionAttempt}
               hintStage={hintStage}
               onSuccess={handleMissionSuccess}
               onMistake={handleMissionMistake}
