@@ -18,3 +18,10 @@ Proyek web React + TypeScript + Vite + Tailwind CSS yang dibungkus dari file TSX
 5. Pilih Deploy. Setelah sukses, Vercel akan memberi URL publik.
 
 Catatan: aplikasi ini saat ini menggunakan penyimpanan lokal browser (`localStorage`), sehingga progres tidak otomatis tersinkron antarperangkat atau antarbrowser.
+
+## Pembaruan tingkat kesulitan dan visual
+- Misi Keranjang Warna kini menggunakan lebih banyak objek, empat warna pada level C, dan urutan objek yang diacak.
+- Tantangan berhitung, ingatan urutan, perbandingan jumlah, pola, dan jembatan dibuat lebih menantang secara bertahap.
+- Objek interaktif dan keranjang mendapatkan efek kedalaman, bayangan, gradasi, dan respons gerakan bergaya mainan 3D menggunakan CSS.
+
+Catatan: jalankan `npm install` lalu `npm run build` untuk memverifikasi build sebelum deployment.
