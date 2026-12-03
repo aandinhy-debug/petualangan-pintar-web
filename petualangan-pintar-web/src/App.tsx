@@ -328,25 +328,31 @@ const generateMissionChallenge = (mission, level = 'A') => {
         { id: 'ap1', emoji: '🍎', name: 'Apel Merah', group: 'merah' },
         { id: 'st1', emoji: '🍓', name: 'Stroberi Merah', group: 'merah' },
         { id: 'ch1', emoji: '🍒', name: 'Ceri Merah', group: 'merah' },
+        { id: 'wa1', emoji: '🍉', name: 'Semangka Merah', group: 'merah' },
         { id: 'pi1', emoji: '🍌', name: 'Pisang Kuning', group: 'kuning' },
         { id: 'le1', emoji: '🍋', name: 'Lemon Kuning', group: 'kuning' },
         { id: 'ja1', emoji: '🌽', name: 'Jagung Kuning', group: 'kuning' },
-        { id: 'bl1', emoji: '🫐', name: 'Bluberi Biru', group: 'biru' }
+        { id: 'pe1', emoji: '🍍', name: 'Nanas Kuning', group: 'kuning' },
+        { id: 'bl1', emoji: '🫐', name: 'Bluberi Biru', group: 'biru' },
+        { id: 'gr1', emoji: '🪻', name: 'Bunga Biru', group: 'biru' },
+        { id: 'bu1', emoji: '🫑', name: 'Paprika Hijau', group: 'hijau' },
+        { id: 'ki1', emoji: '🥝', name: 'Kiwi Hijau', group: 'hijau' }
       ];
-      const count = level === 'A' ? 3 : level === 'B' ? 4 : 6;
       const baskets = level === 'C'
         ? [
             { id: 'merah', label: 'Keranjang Merah', color: 'bg-rose-100 border-rose-400 text-rose-800' },
             { id: 'kuning', label: 'Keranjang Kuning', color: 'bg-amber-100 border-amber-400 text-amber-800' },
-            { id: 'biru', label: 'Keranjang Biru', color: 'bg-sky-100 border-sky-400 text-sky-800' }
+            { id: 'biru', label: 'Keranjang Biru', color: 'bg-sky-100 border-sky-400 text-sky-800' },
+            { id: 'hijau', label: 'Keranjang Hijau', color: 'bg-emerald-100 border-emerald-400 text-emerald-800' }
           ]
         : [
             { id: 'merah', label: 'Keranjang Merah', color: 'bg-rose-100 border-rose-400 text-rose-800' },
             { id: 'kuning', label: 'Keranjang Kuning', color: 'bg-amber-100 border-amber-400 text-amber-800' }
           ];
-      const selectedItems = itemsPool
-        .filter((it) => baskets.some((b) => b.id === it.group))
-        .slice(0, count);
+      const perBasket = level === 'A' ? 2 : level === 'B' ? 3 : 3;
+      const selectedItems = baskets.flatMap((basket) =>
+        itemsPool.filter((it) => it.group === basket.id).slice(0, perBasket)
+      ).sort(() => Math.random() - 0.5);
       return {
         prompt: 'Masukkan setiap buah ke keranjang warna yang sesuai!',
         hint1: 'Coba perhatikan warna buah dan warna keranjangnya.',
@@ -423,21 +429,23 @@ const generateMissionChallenge = (mission, level = 'A') => {
         };
       } else {
         return {
-          prompt: 'Semua benda ini berbentuk bulat, KECUALI satu. Yang mana?',
-          hint1: 'Perhatikan sudut-sudut pada bentuk benda.',
+          prompt: 'Empat benda memiliki bentuk yang hampir bulat. Benda mana yang memiliki sudut dan sisi datar?',
+          hint1: 'Bayangkan benda yang bisa menggelinding dan benda yang punya pojok.',
           answer: '📘',
           options: [
             { id: '⚽', label: 'Bola' },
             { id: '🍩', label: 'Donat' },
             { id: '🪙', label: 'Koin' },
-            { id: '📘', label: 'Buku' }
+            { id: '📘', label: 'Buku' },
+            { id: '🫧', label: 'Gelembung' },
+            { id: '🍊', label: 'Jeruk' }
           ]
         };
       }
     }
 
     case 'MEMORY_SEQ': {
-      const seq = level === 'A' ? ['🦋', '🐞'] : level === 'B' ? ['🦋', '🐞', '🐝'] : ['🦋', '🐞', '🐝', '🐢'];
+      const seq = level === 'A' ? ['🦋', '🐞', '🐝'] : level === 'B' ? ['🦋', '🐞', '🐝', '🐢'] : ['🦋', '🐞', '🐝', '🐢', '🐌'];
       return {
         prompt: 'Ingat urutan teman kecil yang muncul, lalu susun kembali urutannya!',
         hint1: 'Perhatikan siapa yang muncul pertama kali tadi.',
@@ -464,7 +472,7 @@ const generateMissionChallenge = (mission, level = 'A') => {
 
     // --- DUNIA 2: KOTA ANGKA ---
     case 'COUNT_ORDER': {
-      const targetCount = level === 'A' ? 3 : level === 'B' ? 5 : 7;
+      const targetCount = level === 'A' ? 4 : level === 'B' ? 7 : 10;
       return {
         prompt: `Masukkan tepat ${targetCount} buah jeruk ke dalam keranjang!`,
         hint1: `Hitung pelan-pelan satu per satu sampai ${targetCount}.`,
@@ -475,8 +483,8 @@ const generateMissionChallenge = (mission, level = 'A') => {
     }
 
     case 'MATCH_NUMBER': {
-      const targetNum = level === 'A' ? 3 : level === 'B' ? 5 : 8;
-      const nums = level === 'A' ? [2, 3, 4] : level === 'B' ? [4, 5, 6] : [6, 7, 8, 9];
+      const targetNum = level === 'A' ? 4 : level === 'B' ? 7 : 9;
+      const nums = level === 'A' ? [3, 4, 5, 6] : level === 'B' ? [5, 6, 7, 8, 9] : [7, 8, 9, 10, 11, 12];
       return {
         prompt: `Hitung ada berapa jendela bintang di rumah ini, lalu pilih angkanya!`,
         hint1: 'Tunjuk setiap bintang dari kiri ke kanan sambil berhitung.',
@@ -486,8 +494,8 @@ const generateMissionChallenge = (mission, level = 'A') => {
     }
 
     case 'COMPARE_MORE': {
-      const leftCount = level === 'A' ? 2 : level === 'B' ? 4 : 6;
-      const rightCount = level === 'A' ? 5 : level === 'B' ? 6 : 5;
+      const leftCount = level === 'A' ? 4 : level === 'B' ? 7 : 8;
+      const rightCount = level === 'A' ? 5 : level === 'B' ? 8 : 9;
       const answer = leftCount > rightCount ? 'left' : 'right';
       return {
         prompt: 'Keranjang mana yang berisi kue LEBIH BANYAK?',
@@ -776,12 +784,12 @@ const generateMissionChallenge = (mission, level = 'A') => {
     }
 
     case 'BUILD_BRIDGE': {
-      const targetLen = level === 'A' ? 2 : level === 'B' ? 3 : 4;
+      const targetLen = level === 'A' ? 2 : level === 'B' ? 4 : 5;
       return {
         prompt: `Sungai ini lebarnya ${targetLen} kotak. Pilih balok kayu dengan panjang ${targetLen} kotak agar Bimo bisa menyeberang!`,
         hint1: `Hitung kotak pada balok kayu yang jumlahnya ${targetLen}.`,
         targetLen,
-        options: [2, 3, 4]
+        options: [2, 3, 4, 5, 6]
       };
     }
 
@@ -909,7 +917,7 @@ const MissionPlayfield = ({
 
     return (
       <div className="space-y-6">
-        <div className="bg-white/80 rounded-3xl p-4 border-2 border-dashed border-emerald-300 min-h-[120px] flex flex-wrap items-center justify-center gap-4">
+        <div className="fruit-source-panel bg-white/80 rounded-3xl p-4 border-2 border-dashed border-emerald-300 min-h-[120px] flex flex-wrap items-center justify-center gap-4">
           {remaining.length === 0 ? (
             <p className="text-emerald-700 font-bold text-lg">Semua buah sudah masuk keranjang!</p>
           ) : (
@@ -925,7 +933,7 @@ const MissionPlayfield = ({
                     setSelectedItem(it);
                     speak(it.name);
                   }}
-                  className={`p-4 rounded-2xl border-4 transition-all transform active:scale-95 flex flex-col items-center ${
+                  className={`fruit-source-card p-4 rounded-2xl border-4 transition-all transform active:scale-95 flex flex-col items-center ${
                     isSelected
                       ? 'bg-yellow-100 border-amber-500 scale-110 shadow-lg'
                       : 'bg-white border-slate-200 hover:border-emerald-400 shadow'
