@@ -320,7 +320,7 @@ const AnimalAvatarSVG = ({ avatarId, size = 96, className = '' }) => {
 // 5. GENERATOR KONTEN MISI DINAMIS BERDASARKAN LEVEL ADAPTIF (A / B / C)
 // ============================================================================
 
-const generateMissionChallenge = (mission, level = 'A') => {
+const buildMissionChallenge = (mission, level = 'A') => {
   switch (mission.type) {
     // --- DUNIA 1: HUTAN POLA & LOGIKA ---
     case 'SORT_BASKET': {
@@ -822,6 +822,29 @@ const generateMissionChallenge = (mission, level = 'A') => {
       };
     }
   }
+};
+
+// Pengacak Fisher–Yates: hasil acak merata dan tidak mengubah isi data.
+const shuffleArray = (items = []) => {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+};
+
+// Setiap kali misi baru dibuka, pilihan jawaban dan benda tampil dalam urutan berbeda.
+// Level A/B/C tetap menentukan kompleksitas tugas; pengacakan tidak mengubah kunci jawaban.
+const generateMissionChallenge = (mission, level = 'A') => {
+  const challenge = buildMissionChallenge(mission, level);
+  const randomized = { ...challenge };
+  if (Array.isArray(randomized.options)) randomized.options = shuffleArray(randomized.options);
+  if (Array.isArray(randomized.items)) randomized.items = shuffleArray(randomized.items);
+  if (Array.isArray(randomized.needs)) randomized.needs = shuffleArray(randomized.needs);
+  if (Array.isArray(randomized.colors)) randomized.colors = shuffleArray(randomized.colors);
+  if (Array.isArray(randomized.windows)) randomized.windows = shuffleArray(randomized.windows);
+  return randomized;
 };
 
 // ============================================================================
